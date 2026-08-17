@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Items Demo</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: linear-gradient(180deg, #f4f7fb 0%, #ffffff 100%);
+        color: #1f2937;
+      }
+
+      main {
+        max-width: 720px;
+        margin: 48px auto;
+        padding: 24px;
+      }
+
+      .panel {
+        background: #ffffff;
+        border: 1px solid #dbe3ef;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+      }
+
+      form,
+      .search-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+
+      .search-row {
+        grid-template-columns: 1fr;
+      }
+
+      input,
+      button {
+        font: inherit;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid #c7d2e2;
+      }
+
+      button {
+        background: #0f766e;
+        color: #ffffff;
+        border: none;
+        cursor: pointer;
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        gap: 10px;
+      }
+
+      li {
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+      }
+
+      .error {
+        color: #b91c1c;
+        min-height: 24px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="panel">
+        <h1>Inventory Items</h1>
+
+        <form id="add-item-form">
+          <input
+            id="item-name"
+            type="text"
+            placeholder="Enter a new item"
+            aria-label="New item name"
+          />
+          <button type="submit">Add Item</button>
+        </form>
+
+        <div class="search-row">
+          <input
+            id="search-items"
+            type="search"
+            placeholder="Search items"
+            aria-label="Search items"
+          />
+        </div>
+
+        <p id="error-message" class="error" role="alert"></p>
+        <ul id="items-list" data-testid="item-list" aria-label="Items list"></ul>
+      </section>
+    </main>
+
+    <script>
+      const itemsList = document.getElementById('items-list');
+      const addItemForm = document.getElementById('add-item-form');
+      const itemNameInput = document.getElementById('item-name');
+      const searchItemsInput = document.getElementById('search-items');
+      const errorMessage = document.getElementById('error-message');
+
+      let items = [];
+
+      function renderItems() {
+        const filterValue = searchItemsInput.value.trim().toLowerCase();
+        itemsList.innerHTML = '';
+
+        items.forEach((item) => {
+          const listItem = document.createElement('li');
+          const matchesFilter = item.name.toLowerCase().includes(filterValue);
+
+          listItem.dataset.testid = 'item-row';
+          listItem.textContent = item.name;
+          listItem.hidden = !matchesFilter;
+          itemsList.appendChild(listItem);
+        });
+      }
+
+      async function loadItems() {
+        const response = await fetch('/api/items');
+        items = await response.json();
+        renderItems();
+      }
+
+      addItemForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        errorMessage.textContent = '';
+
+        const name = itemNameInput.value.trim();
+
+        if (!name) {
+          errorMessage.textContent = 'Please enter an item name.';
+          return;
+        }
+
+        const response = await fetch('/api/items', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ name })
+        });
+
+        if (!response.ok) {
+          errorMessage.textContent = 'Unable to add item.';
+          return;
+        }
+
+        const newItem = await response.json();
+        items.push(newItem);
+        itemNameInput.value = '';
+        renderItems();
+      });
+
+      searchItemsInput.addEventListener('input', () => {
+        renderItems();
+      });
+
+      loadItems().catch(() => {
+        errorMessage.textContent = 'Unable to load items.';
+      });
+    </script>
+  </body>
+  </html>

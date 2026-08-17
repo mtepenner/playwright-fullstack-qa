@@ -1,0 +1,18 @@
+{
+  "name": "playwright-fullstack-qa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimal full-stack app with Playwright tests.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1"
+  }
+}
