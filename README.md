@@ -4,7 +4,23 @@ This repository is a minimal full-stack Playwright practice app.
 
 - The backend API is served by `server.js`.
 - The frontend is served from `public/index.html`.
+- The main end-to-end suite is in `tests/app.spec.js`.
 - The homework practice test is in `tests/homework.spec.ts`.
+
+## App Behavior Covered By Tests
+
+The Playwright suite now covers the seeded inventory flow end to end.
+
+- Initial page load with the three seeded items
+- Adding new items from the UI
+- Client-side validation for empty submissions
+- Search filtering, including case-insensitive matches and no-result states
+- Filter behavior after adding an item
+- Input clearing and error clearing after successful submission
+- API reads, successful creates, and invalid request handling
+- Fallback routing that still renders the app shell
+
+To keep the suite deterministic, the server exposes `POST /api/items/reset` and the Playwright tests call it before each scenario.
 
 ## Prerequisites
 
@@ -98,6 +114,13 @@ Or run any one spec headed:
 make test-file-headed SPEC=tests/homework.spec.ts
 ```
 
+Run the main app suite instead:
+
+```sh
+make test-file SPEC=tests/app.spec.js
+make test-file-headed SPEC=tests/app.spec.js
+```
+
 ## Launch UI Mode
 
 Open the Playwright UI runner:
@@ -148,6 +171,8 @@ make up
 make test
 make test-headed
 make test-ui
+make test-file SPEC=tests/app.spec.js
+make test-file-headed SPEC=tests/app.spec.js
 make test-file SPEC=tests/homework.spec.ts
 make test-file-headed SPEC=tests/homework.spec.ts
 make homework
